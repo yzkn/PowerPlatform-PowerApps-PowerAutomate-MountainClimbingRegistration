@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{1c82fb39-c2f7-4e49-adf1-11be1f7fd703}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ya_id" select="1" icon="1" preview="1">
+        <row name="result" id="ya_registrationid">
+          <cell name="ya_fullname" width="140" />
+          <cell name="ya_groupname" width="160" />
+          <cell name="ya_mountain" width="160" />
+          <cell name="ya_startdateonly" width="120" />
+          <cell name="ya_enddateonly" width="120" />
+          <cell name="ya_descendedat" width="140" />
+          <cell name="ya_datecheck" width="200" />
+          <cell name="ya_id" width="100" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ya_registration">
+          <attribute name="ya_registrationid" />
+          <attribute name="ya_fullname" />
+          <attribute name="ya_groupname" />
+          <attribute name="ya_mountain" />
+          <attribute name="ya_startdateonly" />
+          <attribute name="ya_enddateonly" />
+          <attribute name="ya_descendedat" />
+          <attribute name="ya_datecheck" />
+          <attribute name="ya_id" />
+          <attribute name="createdon" />
+          <order attribute="ya_enddateonly" descending="true" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブなRegistrations" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

@@ -1,0 +1,357 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedcommondataserviceforapps_shosenkyo"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedoffice365_shosenkyo"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Shosenkyo 担当者のメール (ya_shosenkyo_notifymail)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_shosenkyo_notifymail",
+            "description": "下山の連絡がない登録を知らせる宛先。「なし」にすると、知らせる登録があるときにフローが失敗する"
+          }
+        },
+        "Shosenkyo 管理者のメール (ya_shosenkyo_adminmail)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_shosenkyo_adminmail",
+            "description": "フローが失敗したときの通知の宛先。「なし」にすると通知しない"
+          }
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "Tokyo Standard Time",
+            "schedule": {
+              "hours": [
+                "8"
+              ],
+              "minutes": [
+                0
+              ]
+            }
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "NotifyOverdueの処理": {
+          "runAfter": {},
+          "type": "Scope",
+          "actions": {
+            "変換していない登録": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_registrations",
+                  "$select": "ya_registrationid,ya_enddate",
+                  "$filter": "statecode eq 0 and ya_datecheck eq null",
+                  "$top": 1000
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "1.0.0.0 で登録した行など"
+            },
+            "変換をやり直す": {
+              "runAfter": {
+                "変換していない登録": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "foreach": "@outputs('変換していない登録')?['body/value']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 5
+                }
+              },
+              "actions": {
+                "同じ値で更新する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ya_registrations",
+                      "recordId": "@items('変換をやり直す')?['ya_registrationid']",
+                      "item/ya_enddate": "@coalesce(items('変換をやり直す')?['ya_enddate'], '')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "回答の列を更新して、フロー ConvertRegistration を動かす"
+                }
+              }
+            },
+            "今日": {
+              "runAfter": {
+                "変換をやり直す": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@formatDateTime(convertTimeZone(utcNow(), 'UTC', 'Tokyo Standard Time'), 'yyyy-MM-dd')"
+            },
+            "予定日を過ぎた登録": {
+              "runAfter": {
+                "今日": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_registrations",
+                  "$select": "ya_registrationid,ya_fullname,ya_groupname,ya_mountain,ya_enddate,ya_enddateonly,ya_datecheck",
+                  "$filter": "statecode eq 0 and ya_descendedat eq null and ya_enddateonly lt @{outputs('今日')}",
+                  "$orderby": "ya_enddateonly asc"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "予定日が分からない登録": {
+              "runAfter": {
+                "予定日を過ぎた登録": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_registrations",
+                  "$select": "ya_registrationid,ya_fullname,ya_groupname,ya_mountain,ya_enddate,ya_enddateonly,ya_datecheck",
+                  "$filter": "statecode eq 0 and ya_descendedat eq null and ya_enddateonly eq null and createdon lt @{addMinutes(utcNow(), -60)}",
+                  "$orderby": "createdon asc"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "知らせる登録があるとき": {
+              "runAfter": {
+                "予定日が分からない登録": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If",
+              "expression": {
+                "greater": [
+                  "@add(length(outputs('予定日を過ぎた登録')?['body/value']), length(outputs('予定日が分からない登録')?['body/value']))",
+                  0
+                ]
+              },
+              "actions": {
+                "担当者のメールの確認": {
+                  "runAfter": {},
+                  "type": "If",
+                  "expression": {
+                    "contains": [
+                      "@parameters('Shosenkyo 担当者のメール (ya_shosenkyo_notifymail)')",
+                      "@@"
+                    ]
+                  },
+                  "actions": {},
+                  "else": {
+                    "actions": {
+                      "担当者のメールが未設定": {
+                        "runAfter": {},
+                        "type": "Compose",
+                        "inputs": "@int('環境変数「担当者のメール」が設定されていません')",
+                        "description": "わざと失敗させて、「失敗したときの処理」で管理者に知らせる。「終了」では、管理者に知らせる前に実行が終わる"
+                      }
+                    }
+                  }
+                },
+                "環境のホスト名": {
+                  "runAfter": {
+                    "担当者のメールの確認": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Compose",
+                  "inputs": "@uriHost(coalesce(first(outputs('予定日を過ぎた登録')?['body/value'])?['@odata.id'], first(outputs('予定日が分からない登録')?['body/value'])?['@odata.id']))"
+                },
+                "過ぎた登録の行": {
+                  "runAfter": {
+                    "環境のホスト名": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@take(outputs('予定日を過ぎた登録')?['body/value'], 100)",
+                    "select": "@concat('<tr>', '<td>', '<a href=\"', concat('https://', outputs('環境のホスト名'), '/main.aspx?appname=ya_shosenkyo&amp;pagetype=entityrecord&amp;etn=ya_registration&amp;id=', item()?['ya_registrationid']), '\">', if(equals(trim(replace(replace(replace(coalesce(item()?['ya_fullname'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')), ''), '(氏名なし)', replace(replace(replace(coalesce(item()?['ya_fullname'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')), '</a>', '</td>', '<td>', replace(replace(replace(coalesce(item()?['ya_groupname'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td>', '<td>', replace(replace(replace(coalesce(item()?['ya_mountain'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td>', '<td>', item()?['ya_enddateonly'], '</td>', '<td>', string(div(sub(ticks(outputs('今日')), ticks(item()?['ya_enddateonly'])), 864000000000)), '</td>', '</tr>')"
+                  }
+                },
+                "分からない登録の行": {
+                  "runAfter": {
+                    "過ぎた登録の行": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@take(outputs('予定日が分からない登録')?['body/value'], 100)",
+                    "select": "@concat('<tr>', '<td>', '<a href=\"', concat('https://', outputs('環境のホスト名'), '/main.aspx?appname=ya_shosenkyo&amp;pagetype=entityrecord&amp;etn=ya_registration&amp;id=', item()?['ya_registrationid']), '\">', if(equals(trim(replace(replace(replace(coalesce(item()?['ya_fullname'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')), ''), '(氏名なし)', replace(replace(replace(coalesce(item()?['ya_fullname'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')), '</a>', '</td>', '<td>', replace(replace(replace(coalesce(item()?['ya_groupname'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td>', '<td>', replace(replace(replace(coalesce(item()?['ya_mountain'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td>', '<td>', replace(replace(replace(coalesce(item()?['ya_enddate'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td>', '<td>', coalesce(item()?['ya_datecheck'], '変換待ち'), '</td>', '</tr>')"
+                  }
+                },
+                "本文": {
+                  "runAfter": {
+                    "分からない登録の行": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Compose",
+                  "inputs": "@concat('<p>下山を確認したら、登録を開いて「下山日時」を入力してください。入力するまで、毎日お知らせします。</p>', if(empty(outputs('予定日を過ぎた登録')?['body/value']), '', concat('<h3>下山予定日を過ぎた登録 (', string(length(outputs('予定日を過ぎた登録')?['body/value'])), ' 件)</h3><table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><th>氏名</th><th>団体名</th><th>山名</th><th>下山予定日</th><th>過ぎた日数</th></tr>', join(body('過ぎた登録の行'), ''), '</table>')), if(empty(outputs('予定日が分からない登録')?['body/value']), '', concat('<h3>下山予定日が分からない登録 (', string(length(outputs('予定日が分からない登録')?['body/value'])), ' 件)</h3><table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><th>氏名</th><th>団体名</th><th>山名</th><th>下山予定日の回答</th><th>日付の確認</th></tr>', join(body('分からない登録の行'), ''), '</table>')), '<p>それぞれ 100 件まで表示しています。</p>')"
+                },
+                "担当者に知らせる": {
+                  "runAfter": {
+                    "本文": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('Shosenkyo 担当者のメール (ya_shosenkyo_notifymail)')",
+                      "emailMessage/Subject": "[登山届] 下山を確認できていない登録が @{add(length(outputs('予定日を過ぎた登録')?['body/value']), length(outputs('予定日が分からない登録')?['body/value']))} 件あります",
+                      "emailMessage/Body": "@{outputs('本文')}",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            }
+          }
+        },
+        "失敗したときの処理": {
+          "runAfter": {
+            "NotifyOverdueの処理": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "管理者のメールがあるとき": {
+              "runAfter": {},
+              "type": "If",
+              "expression": {
+                "contains": [
+                  "@parameters('Shosenkyo 管理者のメール (ya_shosenkyo_adminmail)')",
+                  "@@"
+                ]
+              },
+              "actions": {
+                "管理者に通知する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('Shosenkyo 管理者のメール (ya_shosenkyo_adminmail)')",
+                      "emailMessage/Subject": "[Shosenkyo] 下山を確認できていない登録を知らせることができませんでした",
+                      "emailMessage/Body": "<p>フロー「NotifyOverdue」の実行に失敗しました。</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}\">実行の詳細</a></p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "失敗で終了する": {
+              "runAfter": {
+                "管理者のメールがあるとき": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut",
+                  "Skipped"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "message": "下山を確認できていない登録を知らせることができませんでした"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

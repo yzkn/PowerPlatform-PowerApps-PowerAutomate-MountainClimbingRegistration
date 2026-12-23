@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{8b4a0e28-3892-41ac-bf9e-23dd10e5d004}</formid>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs><tab verticallayout="true" id="{eb36a791-4cf9-549d-b746-10f8bc2f918f}" IsUserDefined="1"><labels><label description="全般" languagecode="1041" /></labels>
+        <columns><column width="100%"><sections><section showlabel="true" showbar="false" IsUserDefined="0" id="{3dbbf56b-f1af-542d-b8ab-36136de0c67f}" name="General"><labels><label description="登山届" languagecode="1041" /></labels>
+        <rows>
+<row><cell id="{1b75a816-d8d1-58b1-8a64-f158b82a586e}"><labels><label description="ID" languagecode="1041" /></labels><control id="ya_id" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_id" /></cell></row>
+<row><cell id="{9a2bbca4-d05f-5fc2-b814-74814577663e}"><labels><label description="下山日時" languagecode="1041" /></labels><control id="ya_descendedat" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="ya_descendedat" /></cell></row>
+<row><cell id="{ba2b4408-48f1-55eb-8007-b3881916bcbc}"><labels><label description="氏名" languagecode="1041" /></labels><control id="ya_fullname" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_fullname" /></cell></row>
+<row><cell id="{fc928a4f-6129-57f3-87fa-8b3af154abde}"><labels><label description="氏名（カナ）" languagecode="1041" /></labels><control id="ya_fullnamekana" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_fullnamekana" /></cell></row>
+<row><cell id="{848a3755-506b-5d1b-bb4b-192ce2facac6}"><labels><label description="電話番号" languagecode="1041" /></labels><control id="ya_phone" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_phone" /></cell></row>
+<row><cell id="{5fa0fa83-6976-5af1-85de-13e4a08a9434}"><labels><label description="メール" languagecode="1041" /></labels><control id="ya_mail" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_mail" /></cell></row>
+<row><cell id="{c640d0b5-7032-546b-a09b-49d7081e0416}"><labels><label description="団体名" languagecode="1041" /></labels><control id="ya_groupname" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_groupname" /></cell></row>
+<row><cell id="{c2c17345-687f-5695-9851-14a3e2c5eceb}"><labels><label description="緊急連絡先" languagecode="1041" /></labels><control id="ya_groupemergencycontactphone" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_groupemergencycontactphone" /></cell></row>
+<row><cell id="{733100cc-11d3-5c41-9aeb-09346363a6d3}"><labels><label description="山名" languagecode="1041" /></labels><control id="ya_mountain" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_mountain" /></cell></row>
+<row><cell id="{09727ffb-ee95-5cfd-98ae-26d0f20ace98}"><labels><label description="登山開始日 (日付)" languagecode="1041" /></labels><control id="ya_startdateonly" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="ya_startdateonly" disabled="true" /></cell></row>
+<row><cell id="{9a3facfd-4a22-5e13-af19-3c595010c871}"><labels><label description="下山予定日 (日付)" languagecode="1041" /></labels><control id="ya_enddateonly" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="ya_enddateonly" disabled="true" /></cell></row>
+<row><cell id="{77bf5baa-774e-5704-90c9-e7c9e9c1169b}"><labels><label description="日付の確認" languagecode="1041" /></labels><control id="ya_datecheck" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_datecheck" disabled="true" /></cell></row>
+<row><cell id="{6f748d57-3bd1-55a1-ae87-fb5ff803609c}"><labels><label description="登山開始日 (回答)" languagecode="1041" /></labels><control id="ya_startdate" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_startdate" /></cell></row>
+<row><cell id="{fe4fd00f-9cbb-5d0a-9b60-2645f85cb8e2}"><labels><label description="下山予定日 (回答)" languagecode="1041" /></labels><control id="ya_enddate" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_enddate" /></cell></row>
+<row><cell id="{954a73ec-112d-547b-9d4b-140968b791af}"><labels><label description="メンバー合計人数" languagecode="1041" /></labels><control id="ya_numberofmembers" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="ya_numberofmembers" /></cell></row>
+<row><cell id="{68347502-665c-5aa3-917f-b7b6af18d27b}"><labels><label description="リーダー" languagecode="1041" /></labels><control id="ya_leader" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_leader" /></cell></row>
+<row><cell id="{545aef88-712c-513e-8c1a-d6a06ec4b41f}"><labels><label description="サブリーダー" languagecode="1041" /></labels><control id="ya_subleader" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_subleader" /></cell></row>
+<row><cell id="{8661eba1-4085-50f5-9ad7-6d069a404697}"><labels><label description="緊急下山ルート" languagecode="1041" /></labels><control id="ya_escaperoute" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_escaperoute" /></cell></row>
+<row><cell id="{3820a950-a0cb-5738-b4d4-00ad1a0b6f1d}"><labels><label description="携行品" languagecode="1041" /></labels><control id="ya_baggage" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_baggage" /></cell></row>
+<row><cell id="{689ad81d-0c04-55bd-8966-84adf384f4ef}"><labels><label description="備考" languagecode="1041" /></labels><control id="ya_notes" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_notes" /></cell></row>
+<row><cell id="{cd9c06b4-bf12-5883-8562-ae3a204e1933}"><labels><label description="所有者" languagecode="1041" /></labels><control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" /></cell></row>
+                    <row>
+                      <cell id="{994c900c-4ae8-530a-97e6-bddca5d33c81}" locklevel="0" colspan="1" rowspan="8" showlabel="false">
+                        <labels><label description="登山の日程" languagecode="1041" /></labels>
+                        <control id="Subgrid_days" classid="{E7A81278-8635-4D9E-8D4D-59480B391C5B}" indicationOfSubgrid="true">
+                          <parameters>
+                            <ViewId>{b78c8363-b15c-56aa-91df-1b0c1e250d0a}</ViewId>
+                            <IsUserView>false</IsUserView>
+                            <RelationshipName>ya_registrationday_ya_registration_ya_registration</RelationshipName>
+                            <TargetEntityType>ya_registrationday</TargetEntityType>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <EnableJumpBar>false</EnableJumpBar>
+                            <ChartGridMode>Grid</ChartGridMode>
+                            <RecordsPerPage>10</RecordsPerPage>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+</rows></section></sections></column></columns></tab></tabs>
+      <DisplayConditions Order="0" FallbackForm="true"><Everyone /></DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames><LocalizedName description="情報" languagecode="1041" /></LocalizedNames>
+  </systemform>
+</forms>

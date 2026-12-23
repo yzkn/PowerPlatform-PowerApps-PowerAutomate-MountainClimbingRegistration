@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="ya_shosenkyo_notifymail">
+  <defaultvalue>なし</defaultvalue>
+  <description default="下山の連絡がない登録を知らせる宛先。「なし」にすると、知らせる登録があるときにフローが失敗する">
+    <label description="下山の連絡がない登録を知らせる宛先。「なし」にすると、知らせる登録があるときにフローが失敗する" languagecode="1041" />
+  </description>
+  <displayname default="Shosenkyo 担当者のメール">
+    <label description="Shosenkyo 担当者のメール" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>
