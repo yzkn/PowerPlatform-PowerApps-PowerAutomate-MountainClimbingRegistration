@@ -1,0 +1,345 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedcommondataserviceforapps_shosenkyo"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedoffice365_shosenkyo"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Shosenkyo 管理者のメール (ya_shosenkyo_adminmail)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_shosenkyo_adminmail",
+            "description": "フローが失敗したときの通知の宛先。「なし」にすると通知しない"
+          }
+        }
+      },
+      "triggers": {
+        "登山届が追加、変更されたとき": {
+          "type": "OpenApiConnectionWebhook",
+          "description": "変換した日付の更新では動かないように、回答の列だけを対象にする",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/entityname": "ya_registration",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "ya_startdate,ya_enddate,ya_day1,ya_day2,ya_day3,ya_day4,ya_day5,ya_day6,ya_day7,ya_day8,ya_day9,ya_day10"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "ConvertRegistrationの処理": {
+          "runAfter": {},
+          "type": "Scope",
+          "actions": {
+            "登録を読む": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_registrations",
+                  "recordId": "@triggerOutputs()?['body/ya_registrationid']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "続けて変更されたときに古い内容で上書きしないように、最新の行を読む"
+            },
+            "登山開始日の変換": {
+              "runAfter": {
+                "登録を読む": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@formatDateTime(if(and(greaterOrEquals(length(replace(trim(coalesce(outputs('登録を読む')?['body/ya_startdate'], '')), '/', '-')), 8), equals(indexOf(replace(trim(coalesce(outputs('登録を読む')?['body/ya_startdate'], '')), '/', '-'), '-'), 4)), replace(trim(coalesce(outputs('登録を読む')?['body/ya_startdate'], '')), '/', '-'), '読み取れない日付'), 'yyyy-MM-dd')",
+              "description": "年から始まる日付だけを変換する。それ以外は失敗し、次の「日付」で空にする"
+            },
+            "下山予定日の変換": {
+              "runAfter": {
+                "登録を読む": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@formatDateTime(if(and(greaterOrEquals(length(replace(trim(coalesce(outputs('登録を読む')?['body/ya_enddate'], '')), '/', '-')), 8), equals(indexOf(replace(trim(coalesce(outputs('登録を読む')?['body/ya_enddate'], '')), '/', '-'), '-'), 4)), replace(trim(coalesce(outputs('登録を読む')?['body/ya_enddate'], '')), '/', '-'), '読み取れない日付'), 'yyyy-MM-dd')",
+              "description": "年から始まる日付だけを変換する。それ以外は失敗し、次の「日付」で空にする"
+            },
+            "日付": {
+              "runAfter": {
+                "登山開始日の変換": [
+                  "Succeeded",
+                  "Failed"
+                ],
+                "下山予定日の変換": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              },
+              "type": "Compose",
+              "inputs": {
+                "start": "@if(equals(actions('登山開始日の変換')?['status'], 'Succeeded'), outputs('登山開始日の変換'), null)",
+                "end": "@if(equals(actions('下山予定日の変換')?['status'], 'Succeeded'), outputs('下山予定日の変換'), null)"
+              }
+            },
+            "日付の確認": {
+              "runAfter": {
+                "日付": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@if(equals(outputs('日付')?['end'], null), if(equals(trim(coalesce(outputs('登録を読む')?['body/ya_enddate'], '')), ''), '下山予定日が未入力です', '下山予定日を読み取れません'), if(equals(outputs('日付')?['start'], null), if(equals(trim(coalesce(outputs('登録を読む')?['body/ya_startdate'], '')), ''), '登山開始日が未入力です', '登山開始日を読み取れません'), if(less(ticks(coalesce(outputs('日付')?['end'], '2000-01-01')), ticks(coalesce(outputs('日付')?['start'], '2000-01-01'))), '下山予定日が登山開始日より前です', '問題なし')))"
+            },
+            "日付を記録する": {
+              "runAfter": {
+                "日付の確認": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_registrations",
+                  "recordId": "@triggerOutputs()?['body/ya_registrationid']",
+                  "item/ya_startdateonly": "@outputs('日付')?['start']",
+                  "item/ya_enddateonly": "@outputs('日付')?['end']",
+                  "item/ya_datecheck": "@outputs('日付の確認')"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "日程ごとに記録する": {
+              "runAfter": {
+                "日付を記録する": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "foreach": "@range(1, 10)",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 5
+                }
+              },
+              "actions": {
+                "行動計画があるとき": {
+                  "runAfter": {},
+                  "type": "If",
+                  "expression": {
+                    "not": {
+                      "equals": [
+                        "@trim(coalesce(outputs('登録を読む')?['body']?[concat('ya_day', string(items('日程ごとに記録する')))], ''))",
+                        ""
+                      ]
+                    }
+                  },
+                  "actions": {
+                    "日程を記録する": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "UpdateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "ya_registrationdays",
+                          "recordId": "@concat(substring(triggerOutputs()?['body/ya_registrationid'], 0, 24), formatNumber(items('日程ごとに記録する'), '00'), substring(triggerOutputs()?['body/ya_registrationid'], 26, 10))",
+                          "item/ya_name": "@{items('日程ごとに記録する')} 日目",
+                          "item/ya_daynumber": "@items('日程ごとに記録する')",
+                          "item/ya_plan": "@trim(coalesce(outputs('登録を読む')?['body']?[concat('ya_day', string(items('日程ごとに記録する')))], ''))",
+                          "item/ya_plandate": "@if(equals(outputs('日付')?['start'], null), null, formatDateTime(addDays(coalesce(outputs('日付')?['start'], '2000-01-01'), sub(items('日程ごとに記録する'), 1)), 'yyyy-MM-dd'))",
+                          "item/ya_registration@odata.bind": "@concat('ya_registrations(', triggerOutputs()?['body/ya_registrationid'], ')')"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "description": "ID を登山届の ID と日数から作るので、何度実行しても行は増えない"
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                }
+              }
+            },
+            "記録済みの日程": {
+              "runAfter": {
+                "日程ごとに記録する": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_registrationdays",
+                  "$select": "ya_registrationdayid,ya_daynumber",
+                  "$filter": "_ya_registration_value eq @{triggerOutputs()?['body/ya_registrationid']}"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "空になった日程を消す": {
+              "runAfter": {
+                "記録済みの日程": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "foreach": "@outputs('記録済みの日程')?['body/value']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 5
+                }
+              },
+              "actions": {
+                "行動計画が空のとき": {
+                  "runAfter": {},
+                  "type": "If",
+                  "expression": {
+                    "equals": [
+                      "@trim(coalesce(outputs('登録を読む')?['body']?[concat('ya_day', string(items('空になった日程を消す')?['ya_daynumber']))], ''))",
+                      ""
+                    ]
+                  },
+                  "actions": {
+                    "日程を消す": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "DeleteRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "ya_registrationdays",
+                          "recordId": "@items('空になった日程を消す')?['ya_registrationdayid']"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "失敗したときの処理": {
+          "runAfter": {
+            "ConvertRegistrationの処理": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "管理者のメールがあるとき": {
+              "runAfter": {},
+              "type": "If",
+              "expression": {
+                "contains": [
+                  "@parameters('Shosenkyo 管理者のメール (ya_shosenkyo_adminmail)')",
+                  "@@"
+                ]
+              },
+              "actions": {
+                "管理者に通知する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('Shosenkyo 管理者のメール (ya_shosenkyo_adminmail)')",
+                      "emailMessage/Subject": "[Shosenkyo] 登山届の日付と日程を変換できませんでした",
+                      "emailMessage/Body": "<p>フロー「ConvertRegistration」の実行に失敗しました。</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}\">実行の詳細</a></p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "失敗で終了する": {
+              "runAfter": {
+                "管理者のメールがあるとき": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut",
+                  "Skipped"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "message": "登山届の日付と日程を変換できませんでした"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

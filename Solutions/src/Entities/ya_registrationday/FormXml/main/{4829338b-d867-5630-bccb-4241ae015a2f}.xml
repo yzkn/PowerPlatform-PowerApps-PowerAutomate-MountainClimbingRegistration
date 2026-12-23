@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{4829338b-d867-5630-bccb-4241ae015a2f}</formid>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs><tab verticallayout="true" id="{df01796d-5bd4-5224-9417-76f994983b35}" IsUserDefined="1"><labels><label description="全般" languagecode="1041" /></labels>
+        <columns><column width="100%"><sections><section showlabel="true" showbar="false" IsUserDefined="0" id="{a7c90973-02c8-55c0-ac2d-62b018c2389f}" name="General"><labels><label description="全般" languagecode="1041" /></labels>
+        <rows>
+<row><cell id="{65800da9-1a1d-539f-9ad8-76c61e2b7173}"><labels><label description="日程" languagecode="1041" /></labels><control id="ya_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_name" disabled="true" /></cell></row>
+<row><cell id="{e3eb5a95-97c5-518f-bcfe-dc34c8f2531d}"><labels><label description="登山届" languagecode="1041" /></labels><control id="ya_registration" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ya_registration" disabled="true" /></cell></row>
+<row><cell id="{b19806af-3681-5df5-8714-b37ef52b838a}"><labels><label description="何日目" languagecode="1041" /></labels><control id="ya_daynumber" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="ya_daynumber" disabled="true" /></cell></row>
+<row><cell id="{4fcf92df-dd1e-55fa-a46b-e915a52cb4cc}"><labels><label description="日付" languagecode="1041" /></labels><control id="ya_plandate" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="ya_plandate" disabled="true" /></cell></row>
+<row><cell id="{c3882a34-74d5-537a-a69e-5871120b98cb}"><labels><label description="行動計画" languagecode="1041" /></labels><control id="ya_plan" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_plan" disabled="true" /></cell></row>
+</rows></section></sections></column></columns></tab></tabs>
+      <DisplayConditions Order="0" FallbackForm="true"><Everyone /></DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames><LocalizedName description="情報" languagecode="1041" /></LocalizedNames>
+  </systemform>
+</forms>

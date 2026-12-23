@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{e1b676ae-8980-56bc-9836-70dc815a2976}</savedqueryid>
+    <layoutxml><grid name="resultset" jump="ya_id" select="1" icon="1" preview="1"><row name="result" id="ya_registrationid">
+      <cell name="ya_fullname" width="140" /><cell name="ya_phone" width="130" /><cell name="ya_groupname" width="160" /><cell name="ya_groupemergencycontactphone" width="140" /><cell name="ya_mountain" width="160" /><cell name="ya_enddateonly" width="120" /><cell name="ya_datecheck" width="200" />
+    </row></grid></layoutxml>
+    <querytype>0</querytype>
+    <fetchxml><fetch version="1.0" mapping="logical"><entity name="ya_registration">
+      <attribute name="ya_registrationid" /><attribute name="ya_fullname" /><attribute name="ya_phone" /><attribute name="ya_groupname" /><attribute name="ya_groupemergencycontactphone" /><attribute name="ya_mountain" /><attribute name="ya_enddateonly" /><attribute name="ya_datecheck" />
+      <filter type="and"><condition attribute="statecode" operator="eq" value="0" /><condition attribute="ya_descendedat" operator="null" /><condition attribute="ya_enddateonly" operator="null" /></filter>
+      <order attribute="createdon" descending="true" />
+    </entity></fetch></fetchxml>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <LocalizedNames><LocalizedName description="下山予定日が分からない未下山の登録" languagecode="1041" /></LocalizedNames>
+  </savedquery>
+</savedqueries>
